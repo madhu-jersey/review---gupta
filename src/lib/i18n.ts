@@ -1,0 +1,36 @@
+/** All customer-facing text on the review page. The page is English-only. */
+export const DICT = {
+  tagline: "Share your experience on Google",
+  rateTitle: "Tap the stars to rate your visit",
+  stars: ["Poor", "Fair", "Good", "Very good", "Excellent"],
+  writing: "Writing your review…",
+  updating: "Updating suggestions…",
+  pick: "Tap a suggestion — it's copied and Google opens",
+  regen: "New suggestions",
+  regenLeft: "left",
+  tryAgain: "Try again",
+  suggestionsFailed: "Couldn't get fresh suggestions. Please try again.",
+  suggestionsLimited: "Suggestions are temporarily limited. Please try again later.",
+  guideCopied: "Review copied ✓",
+  guideFail: "Couldn't copy automatically — long-press the text below and tap Copy",
+  guideTitle: "Now paste it on Google:",
+  guideSteps: [
+    "When Google opens, tap the stars ⭐",
+    "Long-press inside the empty review box 👆",
+    "Tap “Paste” — or tap your review shown above the keyboard 📋",
+    "Tap “Post” ✅",
+  ],
+  openGoogle: "Open Google →",
+  iCopied: "I've copied it — open Google →",
+  opensIn: "Opening Google…",
+  close: "Close",
+  copyAgain: "Copy again",
+  copiedShort: "Copied ✓",
+  aiBusy: "Suggestions are busy right now. You can still write your review directly on Google.",
+  prev: "Previous suggestion",
+  next: "Next suggestion",
+  leaveReview: "Review us on Google",
+  poweredBy: "Powered by",
+};
+
+export type Dict = typeof DICT;

@@ -1,0 +1,8 @@
+# Never upload local secrets or tooling
+.env
+.env.*
+!.env.example
+.claude
+.next
+node_modules
+*.tsbuildinfo
