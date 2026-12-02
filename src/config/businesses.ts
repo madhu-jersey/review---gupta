@@ -11,6 +11,7 @@ export const BUSINESSES: Business[] = [
     logo: null,
     city: "Bhimavaram",
     category: "Jewellery store",
+    personName: "Gupta",
     placeId: "ChIJxTHqXLzTNzoRw1Y1DhVuzNQ",
     brandColor: "#7A1F2B",
     accentColor: "#C9A227",

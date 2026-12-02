@@ -46,6 +46,7 @@ export default function ReviewPage({ params }: Props) {
         biz={{
           slug: b.slug,
           name: b.name,
+          personName: b.personName ?? null,
           logo: b.logo,
           googleUrl,
         }}

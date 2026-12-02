@@ -7,6 +7,7 @@ import type { Lang } from "@/lib/types";
 type Biz = {
   slug: string;
   name: string;
+  personName: string | null;
   logo: string | null;
   googleUrl: string;
 };
@@ -108,6 +109,7 @@ export default function ReviewFlow({ biz, brand }: { biz: Biz; brand: { name: st
   const t = DICT;
 
   const [rating, setRating] = useState(0);
+  const [spokeWithPerson, setSpokeWithPerson] = useState(false);
 
   const [drafts, setDrafts] = useState<string[]>([]);
   const [slide, setSlide] = useState(0);
@@ -137,7 +139,7 @@ export default function ReviewFlow({ biz, brand }: { biz: Biz; brand: { name: st
     count({ type: "scan", slug: biz.slug });
   }, [biz.slug]);
 
-  async function generate(input: { rating: number; services: string[]; lang: Lang }) {
+  async function generate(input: { rating: number; services: string[]; lang: Lang; mentionPerson: boolean }) {
     if (gensLeftRef.current <= 0) return;
     const id = ++reqId.current;
     setLoading(true);
@@ -180,10 +182,13 @@ export default function ReviewFlow({ biz, brand }: { biz: Biz; brand: { name: st
     if (rating === 0) return;
     const delay = firstGen.current ? 0 : DEBOUNCE_MS;
     firstGen.current = false;
-    const timer = setTimeout(() => generate({ rating, services: [], lang: REVIEW_LANG }), delay);
+    const timer = setTimeout(
+      () => generate({ rating, services: [], lang: REVIEW_LANG, mentionPerson: spokeWithPerson }),
+      delay,
+    );
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rating]);
+  }, [rating, spokeWithPerson]);
 
   function rate(n: number) {
     if (rating === 0) setTimeout(() => draftsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -318,6 +323,17 @@ export default function ReviewFlow({ biz, brand }: { biz: Biz; brand: { name: st
         <p className="h-5 text-center text-sm font-medium text-brand" aria-live="polite">
           {rating ? t.stars[rating - 1] : ""}
         </p>
+        {biz.personName && (
+          <label className="mt-1 flex items-center justify-center gap-2 text-sm text-gray-600">
+            <input
+              type="checkbox"
+              checked={spokeWithPerson}
+              onChange={(event) => setSpokeWithPerson(event.target.checked)}
+              className="h-4 w-4 accent-brand"
+            />
+            I spoke with {biz.personName} during my visit
+          </label>
+        )}
 
         {/* Suggestions — auto-generated right after the stars */}
         {rating > 0 && (
@@ -389,7 +405,7 @@ export default function ReviewFlow({ biz, brand }: { biz: Biz; brand: { name: st
                 {aiError !== "rate_limited" && gensLeft > 0 && (
                   <button
                     type="button"
-                    onClick={() => generate({ rating, services: [], lang: REVIEW_LANG })}
+                    onClick={() => generate({ rating, services: [], lang: REVIEW_LANG, mentionPerson: spokeWithPerson })}
                     className="flex min-h-[48px] w-full items-center justify-center rounded-xl border border-brand font-medium text-brand"
                   >
                     {t.tryAgain}
@@ -414,7 +430,7 @@ export default function ReviewFlow({ biz, brand }: { biz: Biz; brand: { name: st
                 </div>
                 <button
                   type="button"
-                  onClick={() => generate({ rating, services: [], lang: REVIEW_LANG })}
+                  onClick={() => generate({ rating, services: [], lang: REVIEW_LANG, mentionPerson: spokeWithPerson })}
                   disabled={loading || gensLeft <= 0}
                   className="py-1.5 text-sm text-brand underline underline-offset-4 disabled:text-gray-400 disabled:no-underline"
                 >

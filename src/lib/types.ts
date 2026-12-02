@@ -11,6 +11,7 @@ export type Business = {
   logo: string | null;
   city: string;
   category: string;
+  personName?: string;
   /** Google Place ID (starts with ChIJ…). */
   placeId: string;
   services: Service[];

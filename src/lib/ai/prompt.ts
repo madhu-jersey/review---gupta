@@ -7,6 +7,8 @@ export type DraftInput = {
   rating: number;
   services: string[]; // already in English for the model; empty = "general" drafts
   notes: string;
+  personName?: string;
+  personMentionConfirmed?: boolean;
   lang: Lang;
 };
 
@@ -55,6 +57,14 @@ export function systemPrompt(i: DraftInput) {
     `Match the star rating — ${i.rating}★ means ${TONE[i.rating] ?? TONE[3]}.`,
     `Write in ${language}; for Telugu use natural spoken Telugu script, not literal translation.`,
   ];
+  if (i.personName) {
+    common.push(
+      `A person named ${i.personName} is associated with this business. Do not assume their role or invent anything they did.`,
+      i.personMentionConfirmed
+        ? `The customer confirms they spoke with ${i.personName}. At most one draft may mention this conversation, without claiming what the person did or what their role is.`
+        : `Do not mention ${i.personName} as a person unless the customer's own notes confirm they spoke with them.`,
+    );
+  }
 
   const mode =
     draftMode(i) === "general"
@@ -148,7 +158,7 @@ function variety(i: DraftInput) {
   const focus = low ? shuffle(TOPIC) : shuffle(FOCUS);
   const style = shuffle(low ? STYLE.filter((s) => !s.includes("recommend") && !s.includes("will come again")) : STYLE);
   const length = shuffle(LENGTHS);
-  // The shop name may appear in one longer draft only (never forced into the very short one).
+  // The shop name and city appear together in one longer draft.
   const longer = [0, 1, 2].filter((d) => !length[d].startsWith("VERY SHORT"));
   const nameIn = longer[Math.floor(Math.random() * longer.length)];
   const general = draftMode(i) === "general";
@@ -160,8 +170,9 @@ function variety(i: DraftInput) {
           ? `main point: ${focus[d * 2]}${d === 2 ? "" : ` (may also touch on: ${focus[d * 2 + 1]})`}, ${ANGLE[i.rating] ?? ANGLE[3]}`
           : null,
         `style: ${style[d]}`,
-        d === nameIn ? `you may use ${NAME_PLACEHOLDER} once, only if it fits naturally in the sentence` : `don't use the shop name`,
-        `don't mention the town`,
+        d === nameIn
+          ? `include ${NAME_PLACEHOLDER} and ${i.city} together once, naturally`
+          : `don't use the shop name or mention the town`,
       ].filter(Boolean);
       return `Draft ${d + 1}: ${parts.join("; ")}.`;
     })
@@ -175,6 +186,9 @@ export function userPrompt(i: DraftInput) {
   } else {
     lines.push(`Items/services selected: ${i.services.length ? i.services.join(", ") : "(none selected)"}`);
     lines.push(`Customer notes: ${i.notes.trim() ? `"""${i.notes.trim()}"""` : "(none)"}`);
+  }
+  if (i.personMentionConfirmed && i.personName) {
+    lines.push(`The customer confirms they spoke with ${i.personName} during this visit.`);
   }
   lines.push(`Write 3 different review drafts, following this brief for each:`);
   lines.push(variety(i));

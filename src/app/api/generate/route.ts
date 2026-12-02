@@ -13,6 +13,7 @@ const Body = z.object({
   rating: z.number().int().min(1).max(5),
   services: z.array(z.string().max(40)).max(20).default([]),
   notes: z.string().max(500).default(""),
+  mentionPerson: z.boolean().default(false),
   lang: z.enum(LANGS),
 });
 
@@ -44,7 +45,11 @@ export async function POST(req: Request) {
       category: biz.category,
       rating: body.rating,
       services,
-      notes: body.notes,
+      notes: [body.notes, body.mentionPerson && biz.personName ? `The customer confirms they spoke with ${biz.personName} during this visit.` : ""]
+        .filter(Boolean)
+        .join("\n"),
+      personName: biz.personName,
+      personMentionConfirmed: body.mentionPerson && Boolean(biz.personName),
       lang: "en", // reviews are English-only (the page's language switch only translates the UI)
     });
     return NextResponse.json({ drafts }, { headers: noStore });

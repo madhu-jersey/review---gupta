@@ -23,8 +23,8 @@ src/
 
 | Step | What happens |
 |---|---|
-| 1. Stars | The customer taps 1–5 stars. The whole page is in English (no language buttons), and so are the reviews. |
-| 2. Suggestions | **Generated automatically right after the stars, with no button.** Suggestions are **always in English** and mention **no product or service**. They cover only the general experience (staff behaviour, explanation, trust, shop atmosphere), in a tone that matches the rating. The 3 are shown one at a time, with ‹ › arrows, swipe and dots. |
+| 1. Stars | The customer taps 1–5 stars. The whole page is in English (no language buttons), and so are the reviews. They can confirm they spoke with Gupta; drafts mention him only when confirmed. |
+| 2. Suggestions | **Generated automatically right after the stars, with no button.** Suggestions are **always in English** and mention **no product or service**. They cover only the general experience (staff behaviour, explanation, trust, shop atmosphere), in a tone that matches the rating. One draft names Gupta Jewellers in Bhimavaram. The 3 are shown one at a time, with ‹ › arrows, swipe and dots. |
 | 3. One tap | **Tapping a suggestion copies it** and opens a "Review copied ✓" panel with the paste steps and a **Copy again** button. Google opens after 4 s, or straight away on **Open Google**; touching the panel stops the countdown. The customer pastes and posts on Google (Google never allows a site to fill its box). |
 
 AI calls per visit: the first suggestions, plus star changes, plus **New suggestions**, capped at 8 successful generations in the browser. Failed generations can be retried. The server allows 30 requests per IP per hour to account for shared mobile-carrier IPs.
