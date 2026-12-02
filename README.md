@@ -4,7 +4,7 @@ A review helper for local businesses. A customer scans the QR code or taps the N
 
 There is no database, no login and no dashboard. Every client is one entry in a config file.
 
-First client: **Gupta Jewellers, Bhimavaram** at `/r/gupta-jewellers-bhimavaram`.
+First client: **Gupta Jewellers, Bhimavaram** at `/r/gupta-jewellers-bhimavaram`. The site root redirects to the first active client's review page.
 
 ```
 src/
