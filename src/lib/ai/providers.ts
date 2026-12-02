@@ -131,7 +131,7 @@ const list = (v: string | undefined, fallback: string) =>
  */
 export function providerChain(): Attempt[] {
   const byName: Record<string, Attempt[]> = {
-    groq: process.env.GROQ_API_KEY ? list(process.env.GROQ_MODEL, "openai/gpt-oss-120b,llama-3.3-70b-versatile").map(groq) : [],
+    groq: process.env.GROQ_API_KEY ? list(process.env.GROQ_MODEL, "openai/gpt-oss-120b,openai/gpt-oss-20b").map(groq) : [],
     gemini: process.env.GEMINI_API_KEY ? list(process.env.GEMINI_MODEL, "gemini-3.8-flash").map(gemini) : [],
     claude: process.env.ANTHROPIC_API_KEY ? [claude] : [],
   };

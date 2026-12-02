@@ -138,14 +138,14 @@ To get a key:
 
 | Provider | Key | Models (comma-separated = tried in order) |
 |---|---|---|
-| Groq | `GROQ_API_KEY` | `GROQ_MODEL`, default `openai/gpt-oss-120b,llama-3.3-70b-versatile` |
+| Groq | `GROQ_API_KEY` | `GROQ_MODEL`, default `openai/gpt-oss-120b,openai/gpt-oss-20b` |
 | Gemini | `GEMINI_API_KEY` | `GEMINI_MODEL`, default `gemini-3.8-flash` |
 | Claude | `ANTHROPIC_API_KEY` | `ANTHROPIC_MODEL`, default `claude-haiku-5-5` |
 
 **Fallback:**
 - The provider named in `AI_PROVIDER` goes first.
 - Every other provider that has a key set is an automatic backup.
-- A busy provider (429/5xx) gets one quick retry, then the next one is tried. A bad key or unknown model skips straight to the next one.
+- A 5xx gets one quick retry. Rate limits (429), a bad key or an unknown model skip to the next model/provider.
 - The whole attempt is capped at about 20 s. If everything fails, the customer gets a plain **Open Google** button and writes the review there.
 
 **Output:** every provider returns JSON, which is validated with zod. Nothing the customer types is stored.

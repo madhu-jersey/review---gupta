@@ -18,10 +18,6 @@ const DEVANAGARI = /[ऀ-ॿ]/g;
 /** Scripts that must never appear (CJK, kana, hangul, Arabic, Cyrillic, other Indic scripts…). */
 const FOREIGN = /[Ѐ-ӿ؀-ۿঀ-௿ಀ-෿฀-࿿぀-ヿ㐀-鿿가-힯]/;
 const REPEAT = /(.)\1{5,}/u; // the same character 6+ times in a row = degenerate output
-/** Phrases that make a review read as AI-written — the prompt bans them, this enforces it. */
-const AI_TELLS =
-  /\b(i left feeling|made me feel|truly|genuinely|genuine|seamless|hassle[- ]free|top[- ]notch|impeccable|delightful|exceptional|ambien[cs]e|in good hands|at ease|every step of the way|look no further)\b/i;
-
 class BadDraft extends Error {}
 
 /** Typography no one types on a phone keyboard → what they would actually type. */
@@ -46,7 +42,6 @@ function finalize(raw: string, lang: Lang, businessName: string): string {
   if (/[{}]/.test(s)) throw new BadDraft("leftover placeholder");
   if (FOREIGN.test(s)) throw new BadDraft("foreign script");
   if (REPEAT.test(s)) throw new BadDraft("repeated characters");
-  if (lang === "en" && AI_TELLS.test(s)) throw new BadDraft(`AI-sounding phrase: ${s.match(AI_TELLS)?.[0]}`);
   const letters = s.replace(/[^\p{L}]/gu, "").length || 1;
   const te = (s.match(TELUGU) ?? []).length;
   const hi = (s.match(DEVANAGARI) ?? []).length;
@@ -57,7 +52,8 @@ function finalize(raw: string, lang: Lang, businessName: string): string {
 }
 
 /**
- * Tries each provider in order. A busy provider (429/5xx) gets one quick retry, then we move on
+ * Tries each provider in order. A 5xx gets one quick retry; rate limits and other HTTP errors
+ * move on to the next model/provider.
  * to the next one; a bad response (bad JSON, wrong shape, failed quality check) is retried once
  * on the same provider. Non-retriable HTTP errors (bad key, unknown model) skip straight to the next.
  */
@@ -79,7 +75,7 @@ export async function generateDrafts(input: DraftInput): Promise<string[]> {
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         errors.push(`${p.name}#${attempt + 1}: ${msg.slice(0, 160)}`);
-        if (e instanceof AiHttpError && !e.retriable) break; // e.g. 400/401/404 → next provider
+        if (e instanceof AiHttpError && (!e.retriable || e.status === 429)) break; // rate limits and invalid requests move on
         if (attempt === 0) await sleep(e instanceof AiHttpError ? 700 : 0); // short backoff when busy
       } finally {
         clearTimeout(timer);
