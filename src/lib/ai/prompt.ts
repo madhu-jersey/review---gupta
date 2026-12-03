@@ -61,7 +61,7 @@ export function systemPrompt(i: DraftInput) {
     common.push(
       `A person named ${i.personName} is associated with this business. Do not assume their role or invent anything they did.`,
       i.personMentionConfirmed
-        ? `The customer confirms they spoke with ${i.personName}. At most one draft may mention this conversation, without claiming what the person did or what their role is.`
+        ? `The customer confirms they spoke with ${i.personName}. EXACTLY ONE draft (the brief says which) mentions this, only as "I spoke with ${i.personName}" in your own words. Never say what ${i.personName} did, said, helped with, showed or chose ("helped me pick", "was attentive", "explained" are NOT allowed), and never their role. The other drafts do not mention ${i.personName} at all.`
         : `Do not mention ${i.personName} as a person unless the customer's own notes confirm they spoke with them.`,
     );
   }
@@ -161,6 +161,10 @@ function variety(i: DraftInput) {
   // The shop name and city appear together in one longer draft.
   const longer = [0, 1, 2].filter((d) => !length[d].startsWith("VERY SHORT"));
   const nameIn = longer[Math.floor(Math.random() * longer.length)];
+  // "I spoke with <person>" goes in exactly one draft, preferably not the one carrying the shop name.
+  const person = i.personMentionConfirmed && i.personName ? i.personName : null;
+  const others = [0, 1, 2].filter((d) => d !== nameIn);
+  const personIn = person ? others[Math.floor(Math.random() * others.length)] : -1;
   const general = draftMode(i) === "general";
   return [0, 1, 2]
     .map((d) => {
@@ -173,6 +177,11 @@ function variety(i: DraftInput) {
         d === nameIn
           ? `include ${NAME_PLACEHOLDER} and ${i.city} together once, naturally`
           : `don't use the shop name or mention the town`,
+        person
+          ? d === personIn
+            ? `say once that you spoke with ${person}, and nothing about what ${person} did`
+            : `don't mention ${person}`
+          : null,
       ].filter(Boolean);
       return `Draft ${d + 1}: ${parts.join("; ")}.`;
     })

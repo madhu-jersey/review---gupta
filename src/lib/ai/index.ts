@@ -52,10 +52,9 @@ function finalize(raw: string, lang: Lang, businessName: string): string {
 }
 
 /**
- * Tries each provider in order. A 5xx gets one quick retry; rate limits and other HTTP errors
- * move on to the next model/provider.
- * to the next one; a bad response (bad JSON, wrong shape, failed quality check) is retried once
- * on the same provider. Non-retriable HTTP errors (bad key, unknown model) skip straight to the next.
+ * Tries each provider in order. A 5xx gets one quick retry on the same provider; a rate limit (429)
+ * or any other HTTP error (bad key, unknown model) moves straight on to the next model/provider.
+ * A bad response (bad JSON, wrong shape, failed quality check) is retried once on the same provider.
  */
 export async function generateDrafts(input: DraftInput): Promise<string[]> {
   const chain = providerChain();

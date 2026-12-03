@@ -45,9 +45,9 @@ export async function POST(req: Request) {
       category: biz.category,
       rating: body.rating,
       services,
-      notes: [body.notes, body.mentionPerson && biz.personName ? `The customer confirms they spoke with ${biz.personName} during this visit.` : ""]
-        .filter(Boolean)
-        .join("\n"),
+      // Keep the person out of `notes`: non-empty notes switch the prompt to "specific" mode,
+      // which drops the no-products rule. The prompt handles the person separately.
+      notes: body.notes,
       personName: biz.personName,
       personMentionConfirmed: body.mentionPerson && Boolean(biz.personName),
       lang: "en", // reviews are English-only (the page's language switch only translates the UI)
